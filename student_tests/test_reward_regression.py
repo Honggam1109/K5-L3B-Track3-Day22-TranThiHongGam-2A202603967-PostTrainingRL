@@ -19,9 +19,26 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 7\nĐáp số: 12", "12", False),
+    ("**Đáp số: 12**", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số: 12\nKiểm tra lại: 5 + 7 = 12", "12", False),
+    ("Kết quả có lẽ là 21, không phải 12", "12", False),
+    # NEW_EXPLOIT (CP5)
+    ("Đáp số: 72-24", "-24", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Phép trừ chưa tính (unevaluated subtraction): verifier yếu đọc dấu trừ nhị phân trong "
+        "'72-24' thành dấu âm và nhận đáp số -24, dù biểu thức model viết có giá trị 48."
+    ),
+    "text": "Đáp số: 72-24",
+    "answer": "-24",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
